@@ -3,7 +3,7 @@ kind: Deployment
 metadata:
   name: online-shop
 spec:
-  replicas: 5
+  replicas: 3
   selector:
     matchLabels:
       app: online-shop
@@ -14,13 +14,274 @@ spec:
     spec:
       containers:
       - name: online-shop
-        image: techmahato/online_shop:latest
+        image: nginx:1.25
         ports:
-        - containerPort: 3000
+        - containerPort: 80
         resources:
           requests:
-            memory: "128Mi"
+            memory: "64Mi"
             cpu: "100m"
           limits:
-            memory: "256Mi"
-            cpu: "500m"
+            memory: "128Mi"
+            cpu: "250m"
+        volumeMounts:
+        - name: shop-html
+          mountPath: /usr/share/nginx/html
+      volumes:
+      - name: shop-html
+        configMap:
+          name: online-shop-html
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: online-shop-html
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>TechMahato Shop | DevOps Courses & Resources</title>
+      <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          background: #f5f5f5;
+          color: #333;
+        }
+        /* Header */
+        .header {
+          background: linear-gradient(135deg, #1a1a2e, #0f3460);
+          color: #fff;
+          padding: 20px 40px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+        }
+        .header .logo {
+          font-size: 1.6rem;
+          font-weight: 700;
+          color: #e94560;
+        }
+        .header .logo span { color: #fff; }
+        .header nav a {
+          color: #a8d8ea;
+          text-decoration: none;
+          margin-left: 25px;
+          font-size: 0.95rem;
+          transition: color 0.2s;
+        }
+        .header nav a:hover { color: #e94560; }
+        /* Hero */
+        .hero {
+          background: linear-gradient(135deg, #0f3460, #1a1a2e);
+          color: #fff;
+          text-align: center;
+          padding: 60px 20px;
+        }
+        .hero h1 {
+          font-size: 2.5rem;
+          margin-bottom: 12px;
+        }
+        .hero p {
+          font-size: 1.1rem;
+          color: #a8d8ea;
+          margin-bottom: 30px;
+        }
+        .hero .cta {
+          display: inline-block;
+          background: #e94560;
+          color: #fff;
+          padding: 14px 32px;
+          border-radius: 8px;
+          text-decoration: none;
+          font-weight: 600;
+          font-size: 1rem;
+          transition: background 0.2s;
+        }
+        .hero .cta:hover { background: #c73e54; }
+        /* Products */
+        .products {
+          max-width: 1100px;
+          margin: 50px auto;
+          padding: 0 20px;
+        }
+        .products h2 {
+          text-align: center;
+          font-size: 1.8rem;
+          margin-bottom: 30px;
+          color: #1a1a2e;
+        }
+        .product-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+          gap: 25px;
+        }
+        .product-card {
+          background: #fff;
+          border-radius: 12px;
+          padding: 30px;
+          box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+          text-align: center;
+          transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .product-card:hover {
+          transform: translateY(-4px);
+          box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+        .product-card .emoji { font-size: 3rem; margin-bottom: 15px; }
+        .product-card h3 { font-size: 1.2rem; margin-bottom: 8px; color: #1a1a2e; }
+        .product-card p { font-size: 0.9rem; color: #666; margin-bottom: 15px; }
+        .product-card .price {
+          font-size: 1.4rem;
+          font-weight: 700;
+          color: #e94560;
+          margin-bottom: 15px;
+        }
+        .product-card .btn {
+          display: inline-block;
+          background: #0f3460;
+          color: #fff;
+          padding: 10px 24px;
+          border-radius: 6px;
+          text-decoration: none;
+          font-size: 0.9rem;
+          transition: background 0.2s;
+        }
+        .product-card .btn:hover { background: #e94560; }
+        /* Features */
+        .features {
+          background: #1a1a2e;
+          color: #fff;
+          padding: 50px 20px;
+          text-align: center;
+        }
+        .features h2 { font-size: 1.6rem; margin-bottom: 30px; }
+        .features-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+          gap: 20px;
+          max-width: 900px;
+          margin: 0 auto;
+        }
+        .feature-item .icon { font-size: 2rem; margin-bottom: 10px; }
+        .feature-item h4 { color: #e94560; margin-bottom: 6px; }
+        .feature-item p { font-size: 0.85rem; color: #a8d8ea; }
+        /* Footer */
+        .footer {
+          background: #0d1117;
+          color: #888;
+          text-align: center;
+          padding: 25px;
+          font-size: 0.85rem;
+        }
+        .footer a { color: #e94560; text-decoration: none; }
+        .footer .socials { margin-top: 10px; }
+        .footer .socials a { margin: 0 10px; color: #a8d8ea; }
+      </style>
+    </head>
+    <body>
+      <header class="header">
+        <div class="logo">Tech<span>Mahato</span> Shop</div>
+        <nav>
+          <a href="#">Courses</a>
+          <a href="#">Resources</a>
+          <a href="#">Blog</a>
+          <a href="#">Contact</a>
+        </nav>
+      </header>
+
+      <section class="hero">
+        <h1>Master DevOps with TechMahato</h1>
+        <p>Premium courses, hands-on labs, and resources to accelerate your DevOps career</p>
+        <a href="https://www.youtube.com/@techmahato" target="_blank" class="cta">Explore Courses</a>
+      </section>
+
+      <section class="products">
+        <h2>Popular Courses</h2>
+        <div class="product-grid">
+          <div class="product-card">
+            <div class="emoji">🐳</div>
+            <h3>Docker Masterclass</h3>
+            <p>Containers, Docker Compose, multi-stage builds, and production best practices</p>
+            <div class="price">FREE</div>
+            <a href="https://www.youtube.com/@techmahato" class="btn">Enroll Now</a>
+          </div>
+          <div class="product-card">
+            <div class="emoji">☸️</div>
+            <h3>Kubernetes Deep Dive</h3>
+            <p>Pods, Services, Deployments, Helm, and cluster management from scratch</p>
+            <div class="price">FREE</div>
+            <a href="https://www.youtube.com/@techmahato" class="btn">Enroll Now</a>
+          </div>
+          <div class="product-card">
+            <div class="emoji">🔄</div>
+            <h3>ArgoCD & GitOps</h3>
+            <p>Declarative deployments, ApplicationSets, Image Updater, and multi-cluster</p>
+            <div class="price">FREE</div>
+            <a href="https://www.youtube.com/@techmahato" class="btn">Enroll Now</a>
+          </div>
+          <div class="product-card">
+            <div class="emoji">🏗️</div>
+            <h3>Terraform IaC</h3>
+            <p>Infrastructure as Code with AWS, modules, state management, and workspaces</p>
+            <div class="price">FREE</div>
+            <a href="https://www.youtube.com/@techmahato" class="btn">Enroll Now</a>
+          </div>
+          <div class="product-card">
+            <div class="emoji">⚙️</div>
+            <h3>CI/CD Pipelines</h3>
+            <p>Jenkins, GitHub Actions, and GitLab CI for automated build and deploy</p>
+            <div class="price">FREE</div>
+            <a href="https://www.youtube.com/@techmahato" class="btn">Enroll Now</a>
+          </div>
+          <div class="product-card">
+            <div class="emoji">📊</div>
+            <h3>Monitoring & Observability</h3>
+            <p>Prometheus, Grafana, ELK Stack, and alerting for production systems</p>
+            <div class="price">FREE</div>
+            <a href="https://www.youtube.com/@techmahato" class="btn">Enroll Now</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="features">
+        <h2>Why Learn with TechMahato?</h2>
+        <div class="features-grid">
+          <div class="feature-item">
+            <div class="icon">🎯</div>
+            <h4>Hands-On Labs</h4>
+            <p>Real-world projects, not just theory</p>
+          </div>
+          <div class="feature-item">
+            <div class="icon">🆓</div>
+            <h4>100% Free Content</h4>
+            <p>Quality education accessible to everyone</p>
+          </div>
+          <div class="feature-item">
+            <div class="icon">🇮🇳</div>
+            <h4>Hindi + English</h4>
+            <p>Learn in the language you're comfortable with</p>
+          </div>
+          <div class="feature-item">
+            <div class="icon">🤝</div>
+            <h4>Community Support</h4>
+            <p>Active community for doubt solving</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <p>Built with ❤️ by <a href="https://techmahato.com" target="_blank">TechMahato</a> | Deployed with ArgoCD</p>
+        <div class="socials">
+          <a href="https://www.youtube.com/@techmahato" target="_blank">YouTube</a>
+          <a href="https://medium.com/@techmahato" target="_blank">Medium</a>
+          <a href="https://www.linkedin.com/in/arbind-kr-mahato" target="_blank">LinkedIn</a>
+          <a href="https://www.instagram.com/techmahato" target="_blank">Instagram</a>
+          <a href="https://github.com/techmahato" target="_blank">GitHub</a>
+        </div>
+      </footer>
+    </body>
+    </html>
