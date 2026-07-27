@@ -72,7 +72,7 @@ data:
         }
         .links {
           display: grid;
-          grid-template-columns: 1fr 1fr;
+          grid-template-columns: 1fr 1fr 1fr;
           gap: 20px;
         }
         .link-card {
@@ -126,6 +126,11 @@ data:
           <a href="https://github.com/techmahato" target="_blank" class="link-card">
             <div class="icon">🐙</div>
             <div class="label">GitHub</div>
+            <div class="name">techmahato</div>
+          </a>
+          <a href="https://www.instagram.com/techmahato" target="_blank" class="link-card">
+            <div class="icon">📸</div>
+            <div class="label">Instagram</div>
             <div class="name">techmahato</div>
           </a>
         </div>
