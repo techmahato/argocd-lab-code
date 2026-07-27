@@ -1,0 +1,3 @@
+kustomize:
+  images:
+  - techmahato/chai-devops:v1.0.3
