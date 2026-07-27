@@ -1,0 +1,135 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apache
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: apache
+  template:
+    metadata:
+      labels:
+        app: apache
+    spec:
+      containers:
+      - name: apache
+        image: httpd:2.4
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "250m"
+          limits:
+            memory: "128Mi"
+            cpu: "500m"
+        volumeMounts:
+        - name: html-content
+          mountPath: /usr/local/apache2/htdocs
+      volumes:
+      - name: html-content
+        configMap:
+          name: apache-html
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: apache-html
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Tech Mahato | Happy Learning Platform</title>
+      <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 50%, #415a77 100%);
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: #fff;
+        }
+        .container {
+          text-align: center;
+          padding: 40px;
+          max-width: 700px;
+        }
+        h1 {
+          font-size: 2.5rem;
+          margin-bottom: 10px;
+          color: #ff6b35;
+        }
+        .tagline {
+          font-size: 1.2rem;
+          color: #a8dadc;
+          margin-bottom: 40px;
+        }
+        .links {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 20px;
+        }
+        .link-card {
+          background: rgba(255,255,255,0.05);
+          border: 1px solid rgba(255,255,255,0.1);
+          border-radius: 12px;
+          padding: 20px;
+          text-decoration: none;
+          color: #fff;
+          transition: transform 0.2s, background 0.2s;
+        }
+        .link-card:hover {
+          transform: translateY(-4px);
+          background: rgba(255,107,53,0.15);
+        }
+        .link-card .icon { font-size: 2rem; margin-bottom: 8px; }
+        .link-card .label { font-size: 0.85rem; color: #a8dadc; }
+        .link-card .name { font-size: 1.1rem; font-weight: 600; margin-top: 4px; }
+        .footer {
+          margin-top: 40px;
+          font-size: 0.85rem;
+          color: #555;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <h1>Welcome to Tech Mahato</h1>
+        <p class="tagline">Happy Learning Platform</p>
+        <div class="links">
+          <a href="https://www.youtube.com/@techmahato" target="_blank" class="link-card">
+            <div class="icon">🎥</div>
+            <div class="label">YouTube</div>
+            <div class="name">TECH MAHATO</div>
+          </a>
+          <a href="https://medium.com/@techmahato" target="_blank" class="link-card">
+            <div class="icon">📝</div>
+            <div class="label">Medium Blog</div>
+            <div class="name">Tech Mahato on Medium</div>
+          </a>
+          <a href="https://www.linkedin.com/in/arbind-kr-mahato" target="_blank" class="link-card">
+            <div class="icon">💼</div>
+            <div class="label">LinkedIn</div>
+            <div class="name">Arbind Kr. Mahato</div>
+          </a>
+          <a href="https://techmahato.com" target="_blank" class="link-card">
+            <div class="icon">🌐</div>
+            <div class="label">Website</div>
+            <div class="name">techmahato.com</div>
+          </a>
+          <a href="https://github.com/techmahato" target="_blank" class="link-card">
+            <div class="icon">🐙</div>
+            <div class="label">GitHub</div>
+            <div class="name">techmahato</div>
+          </a>
+        </div>
+        <p class="footer">Deployed with ArgoCD | TechMahato DevOps Lab</p>
+      </div>
+    </body>
+    </html>
